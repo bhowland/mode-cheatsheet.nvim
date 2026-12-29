@@ -21,7 +21,8 @@ Each entry shows the action and its keys on one line, with a short description u
 
 ## Features
 
-- **Follows your mode.** The list changes the moment you enter Insert, Visual, Command-line or Replace mode.
+- **Follows your mode.** The list changes the moment you enter Insert, Visual, Command-line, Replace or Terminal mode.
+- **Ignores pickers.** Typing in a search box such as the file finder doesn't switch the column to the Insert list.
 - **Stays out of the way.** The cursor never lands in the column (`Ctrl-w l` skips it), and `:q` on your last file still quits Neovim.
 - **Scrollable.** Use the mouse wheel over the column, or `Ctrl-Alt-d` / `Ctrl-Alt-u` from any mode, including Insert. ▲/▼ markers show when there's more above or below, and each mode remembers how far you scrolled.
 - **Matches your colorscheme**, and updates when you switch themes.
@@ -80,6 +81,18 @@ opts = {
   },
   -- Replace any mode's list (see below).
   sheets = nil,
+  -- Mode changes in these windows leave the column as it was. A list you
+  -- pass replaces this one. Prompt buffers are always ignored.
+  ignore_filetypes = {
+    "snacks_picker_input",
+    "snacks_picker_list",
+    "snacks_input",
+    "TelescopePrompt",
+    "fzf",
+    "neo-tree-popup",
+    "lazy",
+    "mason",
+  },
 }
 ```
 
@@ -100,7 +113,7 @@ opts = {
 }
 ```
 
-The mode keys are `normal`, `insert`, `visual`, `command` and `replace`.
+The mode keys are `normal`, `insert`, `visual`, `command`, `replace` and `terminal`.
 
 ### Colors
 
@@ -108,12 +121,16 @@ Each highlight group links to a standard one by default. Override any of them in
 
 | Group | Default link | Used for |
 | --- | --- | --- |
-| `MiniCheatTitle` | `Title` | Mode name at the top |
-| `MiniCheatSection` | `Function` | Section headings |
-| `MiniCheatAction` | `Normal` | Action names |
-| `MiniCheatKeys` | `Special` | Key combos |
-| `MiniCheatDesc` | `Comment` | Descriptions |
-| `MiniCheatMore` | `Special` | ▲/▼ more markers |
+| `ModeCheatsheetTitle` | `Title` | Mode name at the top |
+| `ModeCheatsheetSection` | `Function` | Section headings |
+| `ModeCheatsheetAction` | `Normal` | Action names |
+| `ModeCheatsheetKeys` | `Special` | Key combos |
+| `ModeCheatsheetDesc` | `Comment` | Descriptions |
+| `ModeCheatsheetMore` | `Special` | ▲/▼ more markers |
+
+## Help
+
+Run `:help mode-cheatsheet` inside Neovim for the full reference.
 
 ## License
 

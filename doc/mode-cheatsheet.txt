@@ -1,0 +1,161 @@
+*mode-cheatsheet.txt*     A cheat sheet column that follows your mode
+
+==============================================================================
+CONTENTS                                            *mode-cheatsheet-contents*
+
+  1. Introduction ............................... |mode-cheatsheet-intro|
+  2. Setup ...................................... |mode-cheatsheet-setup|
+  3. Usage ...................................... |mode-cheatsheet-usage|
+  4. Options .................................... |mode-cheatsheet-options|
+  5. Your own lists ............................. |mode-cheatsheet-sheets|
+  6. Colors ..................................... |mode-cheatsheet-colors|
+  7. Lua API .................................... |mode-cheatsheet-api|
+
+==============================================================================
+                                                            *mode-cheatsheet*
+1. INTRODUCTION                                       *mode-cheatsheet-intro*
+
+mode-cheatsheet.nvim puts a column on the right edge of the editor that
+stays open while you work. It lists common commands for the mode you are
+in, and switches lists when the mode changes: Normal, Insert, Visual,
+Command-line, Replace and Terminal.
+
+Each entry shows the action and its keys on one line, with a short
+description underneath in a dimmer color.
+
+The column never takes the cursor, |:q| on the last file window still quits,
+it hides when the editor is too narrow, every tab gets its own column, and
+it is left out of persistence.nvim sessions.
+
+Typing in a picker's search box (Snacks, Telescope, fzf) does not switch
+the column to the Insert list. See |mode-cheatsheet-ignore_filetypes|.
+
+The built-in lists include LazyVim keymaps such as `<Space><Space>`. On a
+different setup, replace them with your own (|mode-cheatsheet-sheets|).
+
+==============================================================================
+2. SETUP                                              *mode-cheatsheet-setup*
+
+With lazy.nvim: >lua
+    {
+      "bhowland/mode-cheatsheet.nvim",
+      main = "mode_cheatsheet",
+      event = "VeryLazy",
+      opts = {},
+    }
+<
+With any other plugin manager: >lua
+    require("mode_cheatsheet").setup()
+<
+==============================================================================
+3. USAGE                                              *mode-cheatsheet-usage*
+
+  Keys                    What it does ~
+  `<leader>uk`              Show or hide the column
+  `<C-M-d>` / `<C-M-u>`       Scroll the column down / up, in every mode
+  Mouse wheel             Scroll the column (point at it first)
+
+                                                            *:ModeCheatsheet*
+:ModeCheatsheet         Show or hide the column.
+
+▲ more / ▼ more markers show when part of the list is out of view. Each
+mode remembers how far it was scrolled.
+
+Closing the column by hand (|:only|, |CTRL-W_o|) keeps it closed until you
+show it again.
+
+==============================================================================
+4. OPTIONS                                          *mode-cheatsheet-options*
+
+Pass options to `setup()`, or as `opts` with lazy.nvim. These are the
+defaults: >lua
+    {
+      enabled = true,
+      min_editor_width = 60,
+      keys = {
+        toggle = "<leader>uk",
+        scroll_down = "<C-M-d>",
+        scroll_up = "<C-M-u>",
+      },
+      sheets = nil,
+      ignore_filetypes = {
+        "snacks_picker_input", "snacks_picker_list", "snacks_input",
+        "TelescopePrompt", "fzf", "neo-tree-popup", "lazy", "mason",
+      },
+    }
+<
+                                            *mode-cheatsheet-enabled*
+enabled ~
+    Show the column as soon as `setup()` runs. Set to `false` to start
+    hidden and show it with the toggle key.
+
+                                            *mode-cheatsheet-min_editor_width*
+min_editor_width ~
+    Columns that must stay free for code. When the editor is narrower
+    than this plus the column's width, the column hides until there is
+    room again.
+
+                                            *mode-cheatsheet-keys*
+keys ~
+    `toggle`, `scroll_down` and `scroll_up`. Set any of them to `false` to
+    skip mapping it. The scroll keys are mapped in Normal, Insert, Visual
+    and Select mode.
+
+                                            *mode-cheatsheet-ignore_filetypes*
+ignore_filetypes ~
+    Mode changes in windows with these filetypes leave the column as it
+    was. A list you pass replaces the default list. Buffers with
+    'buftype' set to "prompt" are always ignored.
+
+==============================================================================
+5. YOUR OWN LISTS                                    *mode-cheatsheet-sheets*
+
+Pass `sheets` to replace a mode's built-in list. Modes you leave out keep
+theirs. The mode keys are `normal`, `insert`, `visual`, `command`, `replace`
+and `terminal`.
+
+Each entry is `{ "Action", "keys", "description" }`, and
+`{ section = "Heading" }` starts a new group. `title` defaults to the mode
+key in capitals. >lua
+    opts = {
+      sheets = {
+        insert = {
+          title = "INSERT",
+          { section = "Basics" },
+          { "Back to normal", "Esc", "Leave insert mode" },
+          { "Delete word", "Ctrl-w", "Delete the word before cursor" },
+        },
+      },
+    }
+<
+The column is as wide as the longest entry across all lists.
+
+==============================================================================
+6. COLORS                                            *mode-cheatsheet-colors*
+
+Each group links to a standard group by default, so the column follows
+your colorscheme. Override any of them with |nvim_set_hl()|.
+
+  Group                     Default link    Used for ~
+  ModeCheatsheetTitle       |hl-Title|        Mode name at the top
+  ModeCheatsheetSection     Function        Section headings
+  ModeCheatsheetAction      |hl-Normal|       Action names
+  ModeCheatsheetKeys        Special         Key combos
+  ModeCheatsheetDesc        Comment         Descriptions
+  ModeCheatsheetMore        Special         ▲/▼ more markers
+
+The column's background uses |hl-NormalFloat|.
+
+==============================================================================
+7. LUA API                                              *mode-cheatsheet-api*
+
+require("mode_cheatsheet").setup({opts})          *mode_cheatsheet.setup()*
+    Set up the plugin. Calling it again applies new options.
+
+require("mode_cheatsheet").toggle()               *mode_cheatsheet.toggle()*
+    Show or hide the column.
+
+require("mode_cheatsheet").scroll({count})        *mode_cheatsheet.scroll()*
+    Scroll the column by {count} lines. Negative values scroll up.
+
+ vim:tw=78:ts=8:ft=help:norl:

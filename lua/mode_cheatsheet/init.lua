@@ -168,6 +168,18 @@ local DEFAULT_SHEETS = {
     { "Back to normal", "Esc", "Stop overwriting" },
     { "Undo char", "Backspace", "Restore the original char" },
   },
+  terminal = {
+    title = "TERMINAL",
+    { section = "Leave" },
+    { "Normal mode", "Ctrl-\\ Ctrl-n", "Scroll and copy terminal text" },
+    { "One normal cmd", "Ctrl-\\ Ctrl-o", "Run one command, then back" },
+    { "Back to typing", "i", "From normal mode, resume shell" },
+    { section = "Shell" },
+    { "Stop command", "Ctrl-c", "Interrupt what's running" },
+    { "Clear screen", "Ctrl-l", "Wipe the terminal output" },
+    { "Search history", "Ctrl-r", "Find a past command" },
+    { "Exit shell", "Ctrl-d", "Close the terminal" },
+  },
 }
 
 local SHEETS = DEFAULT_SHEETS
@@ -184,8 +196,20 @@ local config = {
     scroll_up = "<C-M-u>",
   },
   -- Replace a mode's list: { normal = {...}, insert = {...}, visual = {...},
-  -- command = {...}, replace = {...} }. Same shape as DEFAULT_SHEETS.
+  -- command = {...}, replace = {...}, terminal = {...} }. Same shape as DEFAULT_SHEETS.
   sheets = nil,
+  -- Mode changes in these windows leave the column as it was, so typing in
+  -- a picker's search box doesn't switch it to the Insert list.
+  ignore_filetypes = {
+    "snacks_picker_input",
+    "snacks_picker_list",
+    "snacks_input",
+    "TelescopePrompt",
+    "fzf",
+    "neo-tree-popup",
+    "lazy",
+    "mason",
+  },
 }
 
 local function sheet_for_mode(mode)
@@ -198,6 +222,8 @@ local function sheet_for_mode(mode)
     return SHEETS.command
   elseif m == "R" then
     return SHEETS.replace
+  elseif m == "t" then
+    return SHEETS.terminal
   end
   return SHEETS.normal
 end
@@ -236,7 +262,7 @@ local function blocks_for(sheet)
       table.insert(blocks, {
         section = true,
         lines = { "", text },
-        marks = { { 1, PAD, #text, "MiniCheatSection" } },
+        marks = { { 1, PAD, #text, "ModeCheatsheetSection" } },
       })
     else
       local name, keys, desc = item[1], item[2], item[3]
@@ -246,9 +272,9 @@ local function blocks_for(sheet)
       table.insert(blocks, {
         lines = { first, second },
         marks = {
-          { 0, PAD, PAD + #name, "MiniCheatAction" },
-          { 0, #first - #keys, #first, "MiniCheatKeys" },
-          { 1, 0, #second, "MiniCheatDesc" },
+          { 0, PAD, PAD + #name, "ModeCheatsheetAction" },
+          { 0, #first - #keys, #first, "ModeCheatsheetKeys" },
+          { 1, 0, #second, "ModeCheatsheetDesc" },
         },
       })
     end
@@ -260,7 +286,7 @@ local function render(sheet)
   local title = sheet.title
   local left = math.floor((INNER - #title) / 2)
   local lines = { "", PAD_STR .. string.rep(" ", left) .. title, "" }
-  local marks = { { 1, 0, #lines[2], "MiniCheatTitle" } }
+  local marks = { { 1, 0, #lines[2], "ModeCheatsheetTitle" } }
   for i, block in ipairs(blocks_for(sheet)) do
     local first_line = 1
     -- No blank spacer above the first heading; the title already has one.
@@ -282,12 +308,12 @@ local function render(sheet)
 end
 
 local function set_highlights()
-  vim.api.nvim_set_hl(0, "MiniCheatAction", { link = "Normal", default = true })
-  vim.api.nvim_set_hl(0, "MiniCheatKeys", { link = "Special", default = true })
-  vim.api.nvim_set_hl(0, "MiniCheatDesc", { link = "Comment", default = true })
-  vim.api.nvim_set_hl(0, "MiniCheatTitle", { link = "Title", default = true })
-  vim.api.nvim_set_hl(0, "MiniCheatSection", { link = "Function", default = true })
-  vim.api.nvim_set_hl(0, "MiniCheatMore", { link = "Special", default = true })
+  vim.api.nvim_set_hl(0, "ModeCheatsheetAction", { link = "Normal", default = true })
+  vim.api.nvim_set_hl(0, "ModeCheatsheetKeys", { link = "Special", default = true })
+  vim.api.nvim_set_hl(0, "ModeCheatsheetDesc", { link = "Comment", default = true })
+  vim.api.nvim_set_hl(0, "ModeCheatsheetTitle", { link = "Title", default = true })
+  vim.api.nvim_set_hl(0, "ModeCheatsheetSection", { link = "Function", default = true })
+  vim.api.nvim_set_hl(0, "ModeCheatsheetMore", { link = "Special", default = true })
 end
 
 local function ensure_buf()
@@ -342,13 +368,13 @@ local function update_more(win)
   local total = vim.api.nvim_buf_line_count(buf)
   if info.topline > 1 then
     vim.api.nvim_buf_set_extmark(buf, ns_more, info.topline - 1, 0, {
-      virt_text = { { "▲ more ", "MiniCheatMore" } },
+      virt_text = { { "▲ more ", "ModeCheatsheetMore" } },
       virt_text_pos = "right_align",
     })
   end
   if info.botline < total then
     vim.api.nvim_buf_set_extmark(buf, ns_more, info.botline - 1, 0, {
-      virt_text = { { "▼ more ", "MiniCheatMore" } },
+      virt_text = { { "▼ more ", "ModeCheatsheetMore" } },
       virt_text_pos = "right_align",
     })
   end
@@ -458,10 +484,17 @@ local function last_real_window(win)
 end
 
 function M.setup(opts)
-  opts = opts or {}
+  -- Work on a copy: lazy.nvim may call setup() again with the same table.
+  opts = vim.deepcopy(opts or {})
   local sheets = opts.sheets
+  local ignore = opts.ignore_filetypes
   opts.sheets = nil
+  opts.ignore_filetypes = nil
   config = vim.tbl_deep_extend("force", config, opts)
+  -- A list replaces the default list rather than merging into it.
+  if ignore then
+    config.ignore_filetypes = ignore
+  end
 
   SHEETS = vim.deepcopy(DEFAULT_SHEETS)
   for mode, sheet in pairs(sheets or {}) do
@@ -484,6 +517,9 @@ function M.setup(opts)
     callback = function()
       local mode = vim.v.event.new_mode
       if not state.enabled or mode:sub(1, 2) == "no" then
+        return
+      end
+      if vim.bo.buftype == "prompt" or vim.tbl_contains(config.ignore_filetypes or {}, vim.bo.filetype) then
         return
       end
       if sheet_for_mode(mode) ~= state.sheet or not find_win() then
