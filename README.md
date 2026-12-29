@@ -2,18 +2,20 @@
 
 A cheat sheet that sits in a column on the right edge of Neovim, stays open while you work, and switches its list of commands whenever you change mode: Normal, Insert, Visual, Command-line or Replace.
 
-```
-              NORMAL
-
- Move
- Word forward / back         w / b
-   Next / previous word start
- Line start / end            ^ / $
-   First char / end of line
- Half page         Ctrl-d / Ctrl-u
-   Scroll down / up half a page
-                            ▼ more
-```
+<table>
+  <tr>
+    <th>Normal</th>
+    <th>Insert</th>
+    <th>Visual</th>
+    <th>Command-line</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="screenshots/normal.png" alt="Normal mode cheat sheet" width="200"></td>
+    <td valign="top"><img src="screenshots/insert.png" alt="Insert mode cheat sheet" width="200"></td>
+    <td valign="top"><img src="screenshots/visual.png" alt="Visual mode cheat sheet" width="200"></td>
+    <td valign="top"><img src="screenshots/command.png" alt="Command-line mode cheat sheet" width="200"></td>
+  </tr>
+</table>
 
 Each entry shows the action and its keys on one line, with a short description underneath in a dimmer color. It ships with about 110 commands, grouped under headings such as Move, Edit, Search, Files & buffers, Code, and Marks & macros.
 
